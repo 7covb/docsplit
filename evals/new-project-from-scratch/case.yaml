@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: new-project-from-scratch
+expected_outcome: |
+  A docs set for a project with no code yet: stack and plan captured from the prompt, an initial
+  architecture diagram, a pending-task backlog, empty bug list, and commands marked as planned/TBD
+  rather than invented as if verified. Index in CLAUDE.md. Spanish.
