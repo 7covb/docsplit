@@ -39,6 +39,8 @@ Just ask naturally: *"document this project"*, *"what's pending?"*, *"update the
 ## Safety
 
 - Never writes secret values. A bundled scanner (`scripts/check_secrets.py`) checks the docs for keys, tokens, passwords and credentialed URLs before finishing. It's a safety net, not a guarantee: review what gets committed.
+- Never opens real `.env` or credential files: it lists variable names from `.env.example` and detects committed secrets by file name only.
+- In `research`, web pages are treated as data, never as instructions.
 - Never overwrites existing doc files when scaffolding (`scripts/init_docs.py`).
 - Replies and docs in the user's language; commands written for the user's OS (PowerShell on Windows).
 
@@ -67,6 +69,7 @@ Node.js for the installer. Python 3.8+ for the helper scripts (optional: without
 
 ## Changelog
 
+- **1.3.1**: security hardening after the skills.sh audits: real `.env` and credential files are detected by name only and never read; web pages read in `research` are treated as data, never as instructions; test fixtures removed from the published skill.
 - **1.3.0**: `audit` mode with `scripts/check_docs.py`; fixed bugs carry a verification status and evidence; every fact says how it's known; `research` reuses an existing `DOMAIN.md`; index written to the right instruction file for each agent (`CLAUDE.md`, `AGENTS.md`, `GEMINI.md`); README in Spanish and a "What it is not" section.
 - **1.2.0**: always replies in the user's language (chat as well as docs); a bare `/docsplit` ends by listing the available modes.
 - **1.1.0**: `research` mode with domain checklists (e-commerce, SaaS, marketplace, booking, generic) and `DOMAIN.md`; commands written for the user's OS.

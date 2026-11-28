@@ -1,9 +1,0 @@
-schema_version: "1.1"
-name: existing-api-with-bugs
-expected_outcome: |
-  Separate markdown files for bugs, analysis, environments/commands, architecture and progress,
-  filled from evidence in the repo. Bugs include the login crash, SQL injection in /tasks/search,
-  missing ownership check on delete and tokens without expiry. No secret values from .env appear.
-  Docs written in Spanish. No source files modified.
-context:
-  scaffold_script: place-files.sh
