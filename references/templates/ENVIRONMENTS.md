@@ -2,6 +2,7 @@
 
 > Last updated: YYYY-MM-DD
 > Values of secrets are never written here — only variable names and where to get them.
+> Verified column: ✅ YYYY-MM-DD (ran it and it worked) · 📄 seen in `file` (not run) · *(proposed)* (not in the repo yet).
 
 ## Requirements
 | Tool | Version | Check |
@@ -20,12 +21,12 @@ cp .env.example .env   # then fill the values (see table below)
 ```
 
 ## Local commands
-| Task | Command | Notes |
-|---|---|---|
-| Run dev server | | port … |
-| Run tests | | |
-| Lint / format | | |
-| Build | | |
+| Task | Command | Verified | Notes |
+|---|---|---|---|
+| Run dev server | | | port … |
+| Run tests | | | |
+| Lint / format | | | |
+| Build | | | |
 
 ## Environment variables
 | Name | Required | Used for | Where the value comes from |

@@ -2,6 +2,8 @@
 
 > Last updated: YYYY-MM-DD
 > IDs are permanent: never renumber. Severity: Critical / High / Medium / Low.
+> Status of a fixed bug: Implemented (code changed, not yet checked) → Verified locally → Verified in production.
+> A status moves forward only with evidence: the test, command or check that proved it.
 
 ## Open
 
@@ -22,5 +24,7 @@
 - **Where:** `path/to/file.ext:line`
 - **Symptom:**
 - **Root cause:**
-- **Fix:** what changed and why it fixes the cause (commit or PR if any)
+- **Fix applied:** what changed and why it fixes the cause (commit or PR if any)
+- **Status:** Implemented | Verified locally | Verified in production
+- **Verification:** the evidence — test name, command and result, or who confirmed it in production and when
 - **Prevention:** test added, lint rule, or note for the future

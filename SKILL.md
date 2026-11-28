@@ -1,6 +1,6 @@
 ---
 name: docsplit
-description: Keeps a living documentation set for a software project in docs/project/ — ANALYSIS (stack, state, risks), ARCHITECTURE (layers, Mermaid flows), ENVIRONMENTS (local and production commands, env var names), BUGS (open and fixed, with root cause and fix), PROGRESS (done / pending / blocked) and DECISIONS — plus a short index in CLAUDE.md so future sessions know what to read. Use this skill whenever the user starts a new project or opens an existing repo and wants it documented, audited, "onboarded" or "mapped"; asks to track bugs, pending tasks, progress, decisions, architecture or deploy/run commands in markdown; asks what is pending or what was done; asks to research or benchmark the project against similar products, or "what am I missing" for this kind of project; or types /docsplit, init, sync, status or research. Also use it at the end of a significant coding task in a repo that already has docs/project/, to keep those files current.
+description: Keeps a living documentation set for a software project in docs/project/ (ANALYSIS, ARCHITECTURE with Mermaid flows, ENVIRONMENTS with local and production commands, BUGS with root cause, fix and verification status, PROGRESS, DECISIONS) plus a short index in the agent's instruction file (CLAUDE.md, AGENTS.md, GEMINI.md) so future sessions know what to read. Use it whenever the user starts a project or opens an existing repo and wants it documented, onboarded or mapped; asks to track bugs, pending tasks, progress, decisions, architecture or run/deploy commands in markdown; asks what is pending or done; asks to research the project against similar products or what it is missing; asks to check or audit that the docs still match the code; or types /docsplit, init, sync, status, research or audit. Also use it at the end of a significant coding task in a repo that already has docs/project/, to keep those files current.
 ---
 
 # docsplit
@@ -8,6 +8,8 @@ description: Keeps a living documentation set for a software project in docs/pro
 Claude starts every session with no memory of the project. This skill gives the repo a small, predictable set of markdown files that answer the questions a returning developer (or a returning Claude) actually asks: *what is this, how is it built, how do I run it, what is broken, what is left, and why was it done this way.*
 
 The files live in `docs/project/`. Each has one job, so a future session can read only the file it needs instead of everything.
+
+This is a working knowledge layer for people and agents building the project, not a replacement for formal documentation (API references, infrastructure runbooks, disaster-recovery or security documentation). Docs written by an agent can be wrong, so they say how each fact is known, and the **audit** mode checks them against the code.
 
 | File | Answers | Template |
 |---|---|---|
@@ -21,7 +23,7 @@ The files live in `docs/project/`. Each has one job, so a future session can rea
 
 ## Modes
 
-Work out which mode the user wants from what they asked. If they gave no mode and `docs/project/` does not exist, use **init**; if it exists, use **sync**. Use **research** only when the user asks for it — never run it on your own, because it costs time and tokens and the user usually arrives with a clear idea of what to build.
+Work out which mode the user wants from what they asked. If they gave no mode and `docs/project/` does not exist, use **init**; if it exists, use **sync**. Use **research** and **audit** only when the user asks for them. Research in particular costs time and tokens, and the user usually arrives with a clear idea of what to build.
 
 ### init — create the docs (new or existing project)
 
@@ -43,18 +45,23 @@ Work out which mode the user wants from what they asked. If they gave no mode an
 
    While investigating, treat these as findings for `BUGS.md` even though they are not code defects, because they bite in production: a real `.env` or credentials file in the repo, a missing `.gitignore` / `.dockerignore`, a Dockerfile that uses `npm ci` (or equivalent) with no lockfile, CI that deploys without running tests. Describe a leaked secret by *which variable* is exposed and recommend rotating it — never by its value, host or username.
 
-3. **Write each file** following its template. Keep facts you verified separate from inferences: when you are inferring (for example, the production host from a config file), say so with *(inferred from `fly.toml`)*. A wrong command in `ENVIRONMENTS.md` costs the reader more than a missing one, so for an existing repo only list commands you found in it or confirmed by running them (the *(proposed)* exception above is for projects with no code yet).
+3. **Write each file** following its template, and say how you know each fact that someone could act on (see "Say how you know" under Writing rules). A wrong command in `ENVIRONMENTS.md` costs the reader more than a missing one, so for an existing repo only list commands you found in it or confirmed by running them (the *(proposed)* exception above is for projects with no code yet).
 
-4. **Add the index to CLAUDE.md** (create it at the project root if missing; if an `AGENTS.md` exists, add the same section there too). Use exactly the block in "The CLAUDE.md index" below, and replace an older version of it rather than adding a second one.
+4. **Add the index** to the agent's instruction file — see "The index" below for which file — and replace an older version of it rather than adding a second one.
 
-5. **Check for secrets**, then report (see "Finishing").
+5. **Check for secrets and run the audit script**, then report (see "Finishing").
 
 ### sync — update after work
 
 Use this when the user asks to update the docs, and on your own at the end of a meaningful task in a repo that has `docs/project/` (a feature, a bug fix, a dependency or infra change, a new command). Small edits like a typo fix don't need a sync.
 
 Update only the files the work touched:
-- fixed a bug → move it from *Open* to *Fixed* in `BUGS.md` with root cause, fix and files; tick the related item in `PROGRESS.md`
+- fixed a bug → move it from *Open* to *Fixed* in `BUGS.md` with root cause, the fix applied and files, and a **Status** backed by evidence in **Verification**:
+  - *Implemented* — the code changed but nothing proved the bug is gone yet. This is the honest default.
+  - *Verified locally* — you ran the reproduction steps, a test or a command and saw it work; write which one and the result.
+  - *Verified in production* — only when the user confirms it in production (or you can see it there); write who and when. Never assume it.
+  Tick the related item in `PROGRESS.md` only once the fix is at least *Verified locally*.
+- a later session proves an *Implemented* fix works (or doesn't) → move its status forward with the evidence, or reopen it
 - found a bug you are not fixing now → add it to *Open* in `BUGS.md`
 - finished or started a task → `PROGRESS.md`
 - new script, port, env var, service or deploy step → `ENVIRONMENTS.md`
@@ -74,6 +81,8 @@ Before anything else, settle the language you'll talk in (see "Language — chat
 
 The goal is to catch what the user hasn't thought of: flows, edge cases, operational and legal pieces that every mature product of this type ends up needing. You act as a consultant who has seen many such projects, and the user decides what to adopt.
 
+0. **Reuse earlier research.** If `DOMAIN.md` already exists, don't redo it silently: tell the user when it was written and how many questions and gaps are still unanswered, and ask whether to (a) go through the pending questions and gaps, (b) refresh the research because the project changed, or (c) both. Going through pending items needs no new web research; refreshing keeps the *Adopted* and *Discarded* sections as they are.
+
 1. **Understand the plan.** Read `ANALYSIS.md`, `ARCHITECTURE.md`, `PROGRESS.md` and `DECISIONS.md` (and the code, if there is any). If `docs/project/` doesn't exist, run **init** first.
 
 2. **Classify the project.** Name its primary type (e-commerce, SaaS, marketplace, booking/scheduling, delivery, LMS/courses, fintech/payments, social/community, content/media, internal tool, API/developer platform, game, IoT…), the business model (B2C, B2B, two-sided, subscription, commission, ads…) and, if known, the target country or region, because payments, invoicing and data-protection law depend on it. If the type is genuinely ambiguous, ask one short question rather than guessing.
@@ -88,7 +97,21 @@ The goal is to catch what the user hasn't thought of: flows, edge cases, operati
 
 7. **Propose, don't impose.** In the chat, present the most important gaps (at most ~8, MVP first) and the questions whose answers change the plan, and ask which to adopt. Only after the user answers, add the accepted items to `PROGRESS.md` with their priority, record any choice between alternatives in `DECISIONS.md`, and mark rejected items in `DOMAIN.md` as *Discarded (user decision)* so a later research run doesn't propose them again.
 
+### audit — check the docs against the code
+
+Docs written by an agent drift and can be wrong. Audit finds where, with mechanical checks first and judgement second. Run it when the user asks, and suggest it (don't run it) when you notice the docs and code disagree.
+
+1. **Run the checker** from the skill directory:
+   ```bash
+   python <skill-dir>/scripts/check_docs.py <project-root>
+   ```
+   It verifies, without relying on your judgement, that file paths mentioned in the docs exist, that `npm`/`pnpm`/`yarn`/`make` commands are defined in `package.json` or the `Makefile`, that commands still tagged *(proposed)* exist now, that `BUG-`/`ADR-` ids are unique and every reference points somewhere, and that fixed bugs say how they were verified. Lines marked as planned are reported as info, not errors.
+2. **Spot-check what a script can't.** Pick the 3–5 claims that matter most — the main flows in `ARCHITECTURE.md`, the run and deploy commands, the data model — and confirm each against the code (open the file, read the function, run the command when it's safe and quick). Prefer the claims marked *(inferred)*.
+3. **Report in the chat**: errors, warnings and what you confirmed or found wrong, grouped by file. Then ask before fixing: the user may know something the code doesn't show. Fix what they approve, mark what you confirmed as ✅ with today's date, and leave a dated line in `PROGRESS.md` → Done (*"Docs audited: N fixes"*).
+
 ## Writing rules
+
+- **Say how you know.** Every fact someone could act on — a command, a version, a host, a flow, a fix — carries where it comes from: *(from `package.json`)*, ✅ *ran it YYYY-MM-DD*, *(inferred from `fly.toml`)*, *(proposed)*, *(user said)*. Inferences are the most likely place to be wrong; marking them tells the reader (and **audit**) where to look first. A wrong command in `ENVIRONMENTS.md` costs the reader more than a missing one.
 
 - **Language — chat and docs.** Reply to the user in the language they write to you in, in every mode and every message: summaries, questions, research findings and proposals included. This skill is written in English only so anyone can read it; that is never a reason to answer in English. If the user hasn't written anything yet in this session (for example, they only typed `/docsplit research`), use the language of the existing docs in `docs/project/`. Write the docs in that same language, unless the repo's existing docs are clearly in another one — then match the repo. Keep file names, IDs (`BUG-001`), code, commands and identifiers as they are.
 - **No secret values, ever.** `ENVIRONMENTS.md` lists variable names, what they're for, and where the value comes from (".env, ask the team lead", "Vercel project settings"). Never copy a value from `.env`, a config file, a log or a terminal, even if it looks harmless, because these files get committed and pushed. That includes production hostnames, database usernames and IPs found in real env files: they map the attack surface, so refer to them as "the production database host (`DATABASE_URL` in `.env`)". Throwaway local-dev values you propose yourself (`postgres://app:app@localhost:5432/app`) are fine.
@@ -99,7 +122,15 @@ The goal is to catch what the user hasn't thought of: flows, edge cases, operati
 - **Link to code** with relative paths and, where useful, line numbers: `src/auth/jwt.ts:42`.
 - **Commands for the reader's OS.** Check the platform you are running on (and any hint in the repo, such as `.ps1` scripts or a Windows CI). On Windows, write shell commands for PowerShell (`Copy-Item .env.example .env`, `$env:VAR="x"`, `Remove-Item -Recurse`) instead of bash-only ones (`cp`, `export`, `rm -rf`). Commands that are the same everywhere (`npm run dev`, `npx prisma migrate dev`, `git …`) need no change. If the repo is clearly shared across operating systems, show both variants where they differ.
 
-## The CLAUDE.md index
+## The index
+
+Each coding agent reads its own instruction file at the start of a session, so the index goes where the agent will read it:
+
+- the file of the tool you are running in — `CLAUDE.md` for Claude Code, `GEMINI.md` for Gemini CLI or Antigravity, `AGENTS.md` for Codex, Cursor and other tools that follow the AGENTS.md convention;
+- and `AGENTS.md` as well, since it's the cross-tool convention and teammates may use another tool;
+- plus any of those files that already exists in the repo.
+
+If you can't tell which tool you're in, write `AGENTS.md` and `CLAUDE.md`. Create a file only if it's needed; never duplicate the block within a file.
 
 Add this block (translated into the docs' language, keeping the paths). It is deliberately short: it tells a future session *which* file to read for a given task, so it doesn't load all six every time.
 
@@ -116,7 +147,7 @@ Living documentation lives in `docs/project/`. Read only what the task needs:
 - General context about the project → `docs/project/ANALYSIS.md`
 - Product scope, what similar products have → `docs/project/DOMAIN.md` (if it exists)
 
-After finishing a meaningful task, update the affected files (bugs, progress, commands, architecture, decisions). Never write secret values into these files.
+After finishing a meaningful task, update the affected files (bugs, progress, commands, architecture, decisions). Mark a fixed bug *Verified* only with evidence. Never write secret values into these files.
 <!-- docsplit:end -->
 ```
 
@@ -127,6 +158,7 @@ After finishing a meaningful task, update the affected files (bugs, progress, co
    python <skill-dir>/scripts/check_secrets.py <project-root>/docs/project <project-root>/CLAUDE.md
    ```
    It exits non-zero and prints the lines that look like keys, tokens, passwords or connection strings with credentials. Fix every hit (replace with the variable name or a placeholder) and rerun until clean.
-2. Tell the user, briefly: which files you created or updated, how many open bugs and pending tasks you recorded, anything you marked as inferred or `_TBD_` that they should confirm, and the most important risk you found (if any).
-3. When the user typed a bare `/docsplit` (no mode, no request), end with one line listing the modes: `init`, `sync`, `status`, `research`, so they learn what exists.
-4. After **init** only, end with one line letting them know research exists — for example: *"Tip: run `/docsplit research` to compare this plan with other <type> products and see what might be missing."* Don't start it yourself.
+2. After **init** and **sync**, run `python <skill-dir>/scripts/check_docs.py <project-root>` and fix any *error* it reports in what you just wrote (a path or script that doesn't exist, a duplicate id). Warnings and info can stay if they're accurate — for example, a fix that is honestly still *Implemented*.
+3. Tell the user, briefly: which files you created or updated, how many open bugs and pending tasks you recorded, anything you marked as inferred, *Implemented* or `_TBD_` that they should confirm, and the most important risk you found (if any).
+4. When the user typed a bare `/docsplit` (no mode, no request), end with one line listing the modes: `init`, `sync`, `status`, `research`, `audit`, so they learn what exists.
+5. After **init** only, end with one line letting them know research exists — for example: *"Tip: run `/docsplit research` to compare this plan with other <type> products and see what might be missing."* Don't start it yourself.
