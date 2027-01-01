@@ -47,9 +47,24 @@ Just ask naturally: *"document this project"*, *"what's pending?"*, *"update the
 
 ## Data and privacy
 
-- The docs stay in your project folder. The author of this plugin receives nothing and runs no service.
-- The agent is told not to record people's names, emails or other personal data in the docs.
-- `research` uses the web search built into your agent to look up similar products and regulations.
+This section is the plugin's privacy policy.
+
+- **What it reads:** the files and git history of the project you run it in. It is told never to open `.env` files or credentials.
+- **What it writes:** ordinary markdown files in `docs/project/` and a short index in `CLAUDE.md`, `AGENTS.md` or `GEMINI.md`. They are yours: read, edit or delete them at any time.
+- **What it doesn't use:** Claude's memory or your past chats. It doesn't build profiles of people, and it is told not to record names, emails or other personal data.
+- **What the author receives:** nothing. There is no server, telemetry or account, so no data is collected, shared or retained.
+- **Web:** only `research` searches the web, using the search built into your agent, to look up similar products and regulations.
+
+## Support
+
+- **Questions and bugs:** open an issue at [github.com/7covb/docsplit/issues](https://github.com/7covb/docsplit/issues).
+- **Security problems:** open an issue titled "Security" without the details, and ask for a private contact.
+
+**Troubleshooting**
+
+- *The command doesn't appear:* restart Claude Code after installing, then type `/docsplit`.
+- *The docs are out of date:* ask for a `sync`, or run `audit` to find what no longer matches the code.
+- *You want to stop using it:* delete `docs/project/` and the block between `docsplit:start` and `docsplit:end` in the instruction file, then uninstall.
 
 ## What it is not
 
@@ -78,6 +93,7 @@ Node.js, only for the `npx` installer. Nothing else.
 
 ## Changelog
 
+- **1.5.3**: full privacy section, support channel and troubleshooting; links added to the plugin listing.
 - **1.5.2**: the docs no longer record people's names; new *Data and privacy* section.
 - **1.5.1**: the plugin is now named `docsplit-memory`; the skill is still `docsplit`.
 - **1.5.0**: no scripts. The checks that used Python are now a checklist the agent follows with its own tools, so the skill works without Python and is easier to review.
