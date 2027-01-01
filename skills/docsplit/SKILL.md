@@ -1,6 +1,6 @@
 ---
 name: docsplit
-description: Keeps a living documentation set for a software project in docs/project - analysis, architecture with diagrams, how to run it, bugs with root cause and verification status, progress and decisions. Use it whenever the user starts a project or opens an existing one and wants it documented or mapped; asks to record bugs, pending tasks, progress, decisions or architecture; asks what is pending or done; asks to compare the project with similar products or what it is missing; asks to check that the docs still match the code; or asks for the docsplit modes init, sync, status, research or audit. Also use it when working on a project that already has a docs/project folder - read the document that fits the task before starting, and bring it up to date when a significant task is finished.
+description: Keeps a living documentation set for a software project in docs/project - analysis, architecture with diagrams, how to run it, bugs with root cause and verification status, progress and decisions. Use it whenever the user starts a project or opens an existing one and wants it documented or mapped; asks to record bugs, pending tasks, progress, decisions or architecture; asks what is pending or done; asks to compare the project with similar products or what it is missing; asks to check that the docs still match the code; asks what docsplit can do or how to use it; or asks for the docsplit modes init, sync, status, research, audit or help. Also use it when working on a project that already has a docs/project folder - read the document that fits the task before starting, and bring it up to date when a significant task is finished.
 ---
 
 # docsplit
@@ -30,6 +30,20 @@ When the project has a `docs/project/` folder, read the document that fits the t
 ## Modes
 
 Work out the mode from what the user asked. If they gave none, use **init** when `docs/project/` does not exist and **sync** when it does. Use **research** and **audit** only when the user asks for them. When you suggest a mode, phrase it as something the user can simply ask for, such as "ask me to audit the docs".
+
+### help: explain what docsplit can do
+
+Use it when the user asks what docsplit does, how to use it or which modes exist. Don't change any file. Answer with this guide, in the user's language, and keep the example phrases natural in that language:
+
+| Mode | When to use it | Why | How to ask |
+|---|---|---|---|
+| init | Once, at the start of a project or when you receive one | So nobody has to work out the project again from zero | "Document this project" |
+| sync | After a fix, a new feature or a change in how it runs | So the docs don't fall behind the code | "Update the docs" |
+| status | When you come back to the project or plan the day | To know where things stand in seconds, without changing anything | "What is pending?" |
+| research | Before building or launching, when the plan is taking shape | To find what similar products have and yours is missing. It is the slowest one, and it uses the web | "Compare my project with similar products" |
+| audit | Before a delivery, or when the docs haven't been touched for a while | Because docs get old and can be wrong | "Audit the docs against the code" |
+
+Then check whether `docs/project/` exists and recommend one single next step: init if it doesn't, or the mode that fits what you can see if it does.
 
 ### init: create the documents
 
@@ -125,4 +139,4 @@ Run it when the user asks, and suggest it when you notice the docs and the code 
 1. Look for secret values in the documents you wrote: private keys, passwords, access keys, and addresses with a user and password inside. Replace each with the variable name or a placeholder, look again until none is left, and never repeat the value in the chat.
 2. After **init** and **sync**, run the consistency checks from **audit** on what you changed and fix the errors. Honest warnings can stay.
 3. Tell the user briefly which documents you created or updated, how many open bugs and pending tasks there are, what they should confirm, and the most important risk.
-4. If the user gave no mode, end with one line naming the five modes. After **init**, also mention that research can compare the plan with similar products. Don't start it yourself.
+4. After **init**, close with a short "What you can ask next" list of three or four lines: what to ask and when, taken from **help** and fitted to this project. Include research, but don't start it yourself. In the other modes, if the user gave no mode, end with one line saying that they can ask what docsplit can do.

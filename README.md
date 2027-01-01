@@ -30,13 +30,19 @@ Ask in plain words, in any language:
 - "Compare my plan with similar products. What is missing?"
 - "Audit the docs against the code."
 
-| Mode | What it does | Changes files? |
-|---|---|---|
-| init | Studies the project and creates the documents | Yes |
-| sync | Updates only what changed | Yes |
-| status | Summarizes pending work and open bugs | No |
-| research | Compares your plan with similar products and proposes what is missing | Only its own document, until you approve |
-| audit | Checks that the documents still match the code | Asks before fixing |
+Not sure where to start? Ask **"What can docsplit do?"** and Claude explains the modes and recommends the next step for your project.
+
+### The modes: what, when and why
+
+| Mode | What it does | When to use it | Why | Changes files? |
+|---|---|---|---|---|
+| init | Studies the project and creates the documents | Once, at the start or when you receive a project | Nobody has to work it out again from zero | Yes |
+| sync | Updates only what changed | After a fix, a new feature or a change in how it runs | The docs don't fall behind the code | Yes |
+| status | Summarizes pending work and open bugs | When you come back to the project or plan the day | You know where things stand in seconds | No |
+| research | Compares your plan with similar products | Before building or launching | You find what is missing while it is cheap to add | Only its own document, until you approve |
+| audit | Checks the documents against the code | Before a delivery, or after a long pause | Docs get old and can be wrong | Asks before fixing |
+
+**A typical project:** init on the first day, research while planning, sync after each important change, status when you come back, and audit before you deliver.
 
 **Tip:** Claude doesn't always look at the documents by itself. Start with "check the project docs first" when it matters.
 
@@ -90,6 +96,20 @@ Pídelo con tus palabras:
 - "Actualiza los documentos, acabo de arreglar el login."
 - "Compara mi plan con productos similares. ¿Qué le falta?"
 - "Audita los documentos contra el código."
+
+¿No sabes por dónde partir? Pregunta **"¿Qué puede hacer docsplit?"** y Claude te explica los modos y te recomienda el siguiente paso.
+
+### Los modos: qué hacen, cuándo y por qué
+
+| Modo | Qué hace | Cuándo usarlo | Por qué |
+|---|---|---|---|
+| init | Estudia el proyecto y crea los documentos | Una vez, al partir o al recibir un proyecto | Nadie tiene que descifrarlo de nuevo |
+| sync | Actualiza solo lo que cambió | Después de un arreglo o una función nueva | Los documentos no se quedan atrás |
+| status | Resume pendientes y bugs, sin cambiar nada | Al retomar el proyecto o planificar el día | Sabes en segundos en qué estás |
+| research | Compara tu plan con productos similares | Antes de construir o lanzar | Descubres qué falta cuando aún es barato agregarlo |
+| audit | Revisa los documentos contra el código | Antes de una entrega o tras una pausa larga | Los documentos envejecen y pueden tener errores |
+
+**En un proyecto típico:** init el primer día, research al planificar, sync después de cada cambio importante, status al retomar y audit antes de entregar.
 
 **Consejo:** Claude no siempre revisa los documentos por su cuenta. Cuando sea importante, parte con "revisa primero los documentos del proyecto".
 
