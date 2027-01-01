@@ -26,7 +26,7 @@ It creates and maintains `docs/project/`:
 - **sync**: after a task, updates only the files that changed (bug fixed → moved to *Fixed* with its verification status, new command → `ENVIRONMENTS.md`, …).
 - **status**: summarizes pending work and open bugs in the chat without editing anything.
 - **research** *(on demand)*: detects the project type (e-commerce, SaaS, marketplace, booking…), researches how established products of that kind work and compares them with your plan. Writes `DOMAIN.md` with a gap analysis, asks which gaps to adopt, and only then adds them to `PROGRESS.md`. Reuses earlier research instead of redoing it.
-- **audit** *(on demand)*: checks the docs against the code. A script verifies that file paths exist, that `npm`/`pnpm`/`yarn`/`make` commands are defined, that ids are consistent and that fixed bugs say how they were verified; then the agent spot-checks the main flows by reading the code.
+- **audit** *(on demand)*: checks the docs against the code. The agent goes through a fixed checklist: file paths exist, `npm`/`pnpm`/`yarn`/`make` commands are defined, ids are consistent and fixed bugs say how they were verified. Then it spot-checks the main flows by reading the code.
 
 Just ask naturally: *"document this project"*, *"what's pending?"*, *"update the docs, I just fixed the login bug"*, *"/docsplit research"*, *"/docsplit audit"*.
 
@@ -34,14 +34,15 @@ Just ask naturally: *"document this project"*, *"what's pending?"*, *"update the
 
 - **Every fact says how it's known**: ✅ ran it on a date, *(from `package.json`)*, *(inferred from …)*, *(proposed)*.
 - **Fixed is not verified**: a bug fix is *Implemented* until a test or command proves it (*Verified locally*), and *Verified in production* only when someone confirms it there.
-- **Audit** catches drift between docs and code with mechanical checks before relying on judgement.
+- **Audit** catches drift between docs and code with a fixed checklist before relying on judgement.
 
 ## Safety
 
-- Never writes secret values. A bundled scanner (`skills/docsplit/scripts/check_secrets.py`) checks the docs for keys, tokens, passwords and credentialed URLs before finishing. It's a safety net, not a guarantee: review what gets committed.
+- Never writes secret values. Before finishing, the agent searches the docs for keys, tokens, passwords and credentialed URLs. It's a safety net, not a guarantee: review what gets committed.
 - Never opens real `.env` or credential files: it lists variable names from `.env.example` and detects committed secrets by file name only.
 - In `research`, web pages are treated as data, never as instructions.
-- Never overwrites existing doc files when scaffolding (`skills/docsplit/scripts/init_docs.py`).
+- Never overwrites existing doc files when scaffolding.
+- Contains only Markdown instructions and templates: no scripts, hooks, servers or telemetry. The agent works with its own tools and your usual permissions; only `research` uses the web.
 - Replies and docs in the user's language; commands written for the user's OS (PowerShell on Windows).
 
 ## What it is not
@@ -67,10 +68,11 @@ Installed as a Claude plugin, the command is `/docsplit:docsplit` (for example, 
 
 ## Requirements
 
-Node.js for the installer. Python 3.8+ for the helper scripts (optional: without Python the skill creates files by hand and skips the automated checks).
+Node.js, only for the `npx` installer. Nothing else.
 
 ## Changelog
 
+- **1.5.0**: no scripts. The checks that used Python are now a checklist the agent follows with its own tools, so the skill works without Python and is easier to review.
 - **1.4.0**: packaged as a Claude plugin (`.claude-plugin/plugin.json`); the skill now lives in `skills/docsplit/`.
 - **1.3.1**: security hardening after the skills.sh audits: real `.env` and credential files are detected by name only and never read; web pages read in `research` are treated as data, never as instructions; test fixtures removed from the published skill.
 - **1.3.0**: `audit` mode with `scripts/check_docs.py`; fixed bugs carry a verification status and evidence; every fact says how it's known; `research` reuses an existing `DOMAIN.md`; index written to the right instruction file for each agent (`CLAUDE.md`, `AGENTS.md`, `GEMINI.md`); README in Spanish and a "What it is not" section.

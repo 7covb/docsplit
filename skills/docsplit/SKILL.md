@@ -29,11 +29,7 @@ Work out which mode the user wants from what they asked. If they gave no mode an
 
 ### init — create the docs (new or existing project)
 
-1. **Scaffold** the folder from the templates. Run the bundled script from the skill directory:
-   ```bash
-   python <skill-dir>/scripts/init_docs.py <project-root>
-   ```
-   It copies the six templates into `<project-root>/docs/project/` and never overwrites a file that already exists, so it is safe to rerun. Pass `--only BUGS,PROGRESS` to create a subset, or `--dir <path>` for a different folder. If Python is unavailable, create the files by hand from the templates.
+1. **Scaffold** the folder from the templates. For each of the six files in `references/templates/` of this skill, read the template and create the matching file in `<project-root>/docs/project/`, setting its `Last updated` date to today. First list what is already in that folder: never overwrite or recreate a file that exists, so this step is safe to repeat. If the user asked for only some files or a different folder, respect that.
 
 2. **Investigate before writing.** Fill the files from evidence in the repo, not from guesses. Look at, at least:
    - manifests and lockfiles (`package.json`, `pyproject.toml`, `requirements*.txt`, `go.mod`, `pom.xml`, `Cargo.toml`, `composer.json`, `Gemfile`…) for stack, versions and scripts
@@ -51,7 +47,7 @@ Work out which mode the user wants from what they asked. If they gave no mode an
 
 4. **Add the index** to the agent's instruction file — see "The index" below for which file — and replace an older version of it rather than adding a second one.
 
-5. **Check for secrets and run the audit script**, then report (see "Finishing").
+5. **Check for secrets and run the consistency checks**, then report (see "Finishing").
 
 ### sync — update after work
 
@@ -101,14 +97,17 @@ The goal is to catch what the user hasn't thought of: flows, edge cases, operati
 
 ### audit — check the docs against the code
 
-Docs written by an agent drift and can be wrong. Audit finds where, with mechanical checks first and judgement second. Run it when the user asks, and suggest it (don't run it) when you notice the docs and code disagree.
+Docs written by an agent drift and can be wrong. Audit finds where, with systematic checks first and judgement second. Run it when the user asks, and suggest it (don't run it) when you notice the docs and code disagree.
 
-1. **Run the checker** from the skill directory:
-   ```bash
-   python <skill-dir>/scripts/check_docs.py <project-root>
-   ```
-   It verifies, without relying on your judgement, that file paths mentioned in the docs exist, that `npm`/`pnpm`/`yarn`/`make` commands are defined in `package.json` or the `Makefile`, that commands still tagged *(proposed)* exist now, that `BUG-`/`ADR-` ids are unique and every reference points somewhere, and that fixed bugs say how they were verified. Lines marked as planned are reported as info, not errors.
-2. **Spot-check what a script can't.** Pick the 3–5 claims that matter most — the main flows in `ARCHITECTURE.md`, the run and deploy commands, the data model — and confirm each against the code (open the file, read the function, run the command when it's safe and quick). Prefer the claims marked *(inferred)*.
+1. **Run the consistency checks** below on every file in `docs/project/`, using your file search and read tools. Go through them one by one and look each thing up; don't answer from memory, because the point is to catch what you would otherwise assume.
+   - **Paths:** every file path in backticks that contains a folder (`src/lib/db.ts`, with or without a line number) exists in the repo. Skip URLs, package names, placeholders and the contents of code blocks.
+   - **Commands:** every `npm run`, `npm start`, `npm test`, `pnpm`, `yarn` or `make` command in the docs, code blocks included, is defined in `package.json` or the `Makefile`. Package-manager built-ins such as `install` or `add` don't count.
+   - **Stale proposals:** no command is still tagged *(proposed)* if its script now exists.
+   - **Ids:** each `BUG-` and `ADR-` id is defined once, and every reference points to a defined id.
+   - **Verification:** every bug under *Fixed* says how the fix was verified.
+
+   Report a mismatch as an *error*, or as a *warning* when the line is marked *(inferred)*, an id is referenced but not defined, a proposal is stale, or a verification is missing. Lines marked as planned or *(proposed)* are *info*, not errors.
+2. **Spot-check the claims that matter.** Pick the 3–5 claims that matter most — the main flows in `ARCHITECTURE.md`, the run and deploy commands, the data model — and confirm each against the code (open the file, read the function, run the command when it's safe and quick). Prefer the claims marked *(inferred)*.
 3. **Report in the chat**: errors, warnings and what you confirmed or found wrong, grouped by file. Then ask before fixing: the user may know something the code doesn't show. Fix what they approve, mark what you confirmed as ✅ with today's date, and leave a dated line in `PROGRESS.md` → Done (*"Docs audited: N fixes"*).
 
 ## Writing rules
@@ -155,12 +154,8 @@ After finishing a meaningful task, update the affected files (bugs, progress, co
 
 ## Finishing
 
-1. Run the secret check over the docs you wrote:
-   ```bash
-   python <skill-dir>/scripts/check_secrets.py <project-root>/docs/project <project-root>/CLAUDE.md
-   ```
-   It exits non-zero and prints the lines that look like keys, tokens, passwords or connection strings with credentials. Fix every hit (replace with the variable name or a placeholder) and rerun until clean.
-2. After **init** and **sync**, run `python <skill-dir>/scripts/check_docs.py <project-root>` and fix any *error* it reports in what you just wrote (a path or script that doesn't exist, a duplicate id). Warnings and info can stay if they're accurate — for example, a fix that is honestly still *Implemented*.
+1. Check the docs you wrote, and the instruction files you touched, for secret values. Search them for: private key blocks; tokens with known prefixes (`AKIA`, `ghp_`, `xoxb-`, `sk-`, `sk_live_`, `AIza`, `eyJ`); URLs with a username and password in them; and names containing `SECRET`, `TOKEN`, `PASSWORD`, `API_KEY`, `PRIVATE_KEY` or `ACCESS_KEY` followed by an actual value. Variable names alone, placeholders and throwaway localhost credentials are fine. Replace every real hit with the variable name or a placeholder, search again until nothing is left, and never repeat the value in the chat.
+2. After **init** and **sync**, run the consistency checks from **audit** step 1 on the files you changed and fix any *error* in what you just wrote. Warnings and info can stay if they're accurate — for example, a fix that is honestly still *Implemented*.
 3. Tell the user, briefly: which files you created or updated, how many open bugs and pending tasks you recorded, anything you marked as inferred, *Implemented* or `_TBD_` that they should confirm, and the most important risk you found (if any).
 4. When the user typed a bare `/docsplit` (no mode, no request), end with one line listing the modes: `init`, `sync`, `status`, `research`, `audit`, so they learn what exists.
 5. After **init** only, end with one line letting them know research exists — for example: *"Tip: run `/docsplit research` to compare this plan with other <type> products and see what might be missing."* Don't start it yourself.
