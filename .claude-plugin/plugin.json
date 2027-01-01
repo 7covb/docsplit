@@ -1,0 +1,19 @@
+{
+    "name":  "docsplit",
+    "version":  "1.4.0",
+    "description":  "Split your project\u0027s knowledge into focused, living markdown files, so Claude remembers your project between sessions.",
+    "author":  {
+                   "name":  "7covb",
+                   "url":  "https://github.com/7covb"
+               },
+    "homepage":  "https://github.com/7covb/docsplit",
+    "repository":  "https://github.com/7covb/docsplit",
+    "license":  "MIT",
+    "keywords":  [
+                     "documentation",
+                     "project-docs",
+                     "markdown",
+                     "context",
+                     "onboarding"
+                 ]
+}

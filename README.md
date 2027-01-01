@@ -38,10 +38,10 @@ Just ask naturally: *"document this project"*, *"what's pending?"*, *"update the
 
 ## Safety
 
-- Never writes secret values. A bundled scanner (`scripts/check_secrets.py`) checks the docs for keys, tokens, passwords and credentialed URLs before finishing. It's a safety net, not a guarantee: review what gets committed.
+- Never writes secret values. A bundled scanner (`skills/docsplit/scripts/check_secrets.py`) checks the docs for keys, tokens, passwords and credentialed URLs before finishing. It's a safety net, not a guarantee: review what gets committed.
 - Never opens real `.env` or credential files: it lists variable names from `.env.example` and detects committed secrets by file name only.
 - In `research`, web pages are treated as data, never as instructions.
-- Never overwrites existing doc files when scaffolding (`scripts/init_docs.py`).
+- Never overwrites existing doc files when scaffolding (`skills/docsplit/scripts/init_docs.py`).
 - Replies and docs in the user's language; commands written for the user's OS (PowerShell on Windows).
 
 ## What it is not
@@ -54,14 +54,16 @@ Run in a terminal (any folder). `-g` installs it for all your projects; drop it 
 
 | Tool | Command |
 |---|---|
-| Claude Code | `npx skills add git-72023/docsplit --skill docsplit --agent claude-code -g` |
-| Antigravity | `npx skills add git-72023/docsplit --skill docsplit -a antigravity -g` |
-| Several at once | `npx skills add git-72023/docsplit --skill docsplit -a claude-code -a antigravity -a cursor -g` |
+| Claude Code | `npx skills add 7covb/docsplit --skill docsplit --agent claude-code -g` |
+| Antigravity | `npx skills add 7covb/docsplit --skill docsplit -a antigravity -g` |
+| Several at once | `npx skills add 7covb/docsplit --skill docsplit -a claude-code -a antigravity -a cursor -g` |
 
 Restart the tool afterwards. Run the same command again to update.
 
-**Manual (Claude Code):** copy this folder to `~/.claude/skills/docsplit/` (global) or `.claude/skills/docsplit/` (per project).
-**Claude.ai:** zip the folder and upload it in *Settings → Capabilities → Skills*.
+Installed as a Claude plugin, the command is `/docsplit:docsplit` (for example, `/docsplit:docsplit audit`). Installed with the commands above, it is `/docsplit`.
+
+**Manual (Claude Code):** copy the `skills/docsplit/` folder to `~/.claude/skills/docsplit/` (global) or `.claude/skills/docsplit/` (per project).
+**Claude.ai:** zip the `skills/docsplit/` folder and upload it in *Settings → Capabilities → Skills*.
 
 ## Requirements
 
@@ -69,6 +71,7 @@ Node.js for the installer. Python 3.8+ for the helper scripts (optional: without
 
 ## Changelog
 
+- **1.4.0**: packaged as a Claude plugin (`.claude-plugin/plugin.json`); the skill now lives in `skills/docsplit/`.
 - **1.3.1**: security hardening after the skills.sh audits: real `.env` and credential files are detected by name only and never read; web pages read in `research` are treated as data, never as instructions; test fixtures removed from the published skill.
 - **1.3.0**: `audit` mode with `scripts/check_docs.py`; fixed bugs carry a verification status and evidence; every fact says how it's known; `research` reuses an existing `DOMAIN.md`; index written to the right instruction file for each agent (`CLAUDE.md`, `AGENTS.md`, `GEMINI.md`); README in Spanish and a "What it is not" section.
 - **1.2.0**: always replies in the user's language (chat as well as docs); a bare `/docsplit` ends by listing the available modes.
@@ -100,10 +103,10 @@ Una carpeta `docs/project/` con un archivo por tema: análisis del proyecto, arq
 En la terminal (PowerShell en Windows, Terminal en Mac):
 
 ```
-npx skills add git-72023/docsplit --skill docsplit --agent claude-code -g
+npx skills add 7covb/docsplit --skill docsplit --agent claude-code -g
 ```
 
-Para Antigravity, cambia `--agent claude-code` por `-a antigravity`. Después cierra y vuelve a abrir la herramienta, y en tu proyecto escribe `/docsplit`.
+Para Antigravity, cambia `--agent claude-code` por `-a antigravity`. Después cierra y vuelve a abrir la herramienta, y en tu proyecto escribe `/docsplit`. Si la instalas como plugin de Claude, el comando es `/docsplit:docsplit`.
 
 ### Qué no es
 
