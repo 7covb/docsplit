@@ -26,5 +26,5 @@
 - **Root cause:**
 - **Fix applied:** what changed and why it fixes the cause (commit or PR if any)
 - **Status:** Implemented | Verified locally | Verified in production
-- **Verification:** the evidence — test name, command and result, or who confirmed it in production and when
+- **Verification:** the evidence — test name, command and result, or when and how it was confirmed in production
 - **Prevention:** test added, lint rule, or note for the future

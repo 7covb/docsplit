@@ -1,6 +1,6 @@
 {
     "name":  "docsplit-memory",
-    "version":  "1.5.1",
+    "version":  "1.5.2",
     "description":  "Split your project\u0027s knowledge into focused, living markdown files, so Claude remembers your project between sessions.",
     "author":  {
                    "name":  "7covb",

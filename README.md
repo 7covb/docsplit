@@ -45,6 +45,12 @@ Just ask naturally: *"document this project"*, *"what's pending?"*, *"update the
 - Contains only Markdown instructions and templates: no scripts, hooks, servers or telemetry. The agent works with its own tools and your usual permissions; only `research` uses the web.
 - Replies and docs in the user's language; commands written for the user's OS (PowerShell on Windows).
 
+## Data and privacy
+
+- The docs stay in your project folder. The author of this plugin receives nothing and runs no service.
+- The agent is told not to record people's names, emails or other personal data in the docs.
+- `research` uses the web search built into your agent to look up similar products and regulations.
+
 ## What it is not
 
 A working knowledge layer for people and agents building the project. It doesn't replace API references, infrastructure runbooks, disaster-recovery procedures or security documentation, and agent-written docs should be reviewed by a person, especially on critical projects.
@@ -72,6 +78,7 @@ Node.js, only for the `npx` installer. Nothing else.
 
 ## Changelog
 
+- **1.5.2**: the docs no longer record people's names; new *Data and privacy* section.
 - **1.5.1**: the plugin is now named `docsplit-memory`; the skill is still `docsplit`.
 - **1.5.0**: no scripts. The checks that used Python are now a checklist the agent follows with its own tools, so the skill works without Python and is easier to review.
 - **1.4.0**: packaged as a Claude plugin (`.claude-plugin/plugin.json`); the skill now lives in `skills/docsplit/`.

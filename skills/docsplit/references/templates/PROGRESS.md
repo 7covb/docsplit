@@ -4,7 +4,7 @@
 > Priority: P0 (now) · P1 (next) · P2 (later)
 
 ## In progress
-- [ ] <task> — P0 · owner · started YYYY-MM-DD
+- [ ] <task> — P0 · started YYYY-MM-DD
 
 ## Pending
 - [ ] <task> — P1

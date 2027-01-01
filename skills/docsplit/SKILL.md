@@ -57,7 +57,7 @@ Update only the files the work touched:
 - fixed a bug → move it from *Open* to *Fixed* in `BUGS.md` with root cause, the fix applied and files, and a **Status** backed by evidence in **Verification**:
   - *Implemented* — the code changed but nothing proved the bug is gone yet. This is the honest default.
   - *Verified locally* — you ran the reproduction steps, a test or a command and saw it work; write which one and the result.
-  - *Verified in production* — only when the user confirms it in production (or you can see it there); write who and when. Never assume it.
+  - *Verified in production* — only when the user confirms it in production (or you can see it there); write when and how it was confirmed. Never assume it.
   Tick the related item in `PROGRESS.md` only once the fix is at least *Verified locally*.
 - a later session proves an *Implemented* fix works (or doesn't) → move its status forward with the evidence, or reopen it
 - found a bug you are not fixing now → add it to *Open* in `BUGS.md`
@@ -116,6 +116,7 @@ Docs written by an agent drift and can be wrong. Audit finds where, with systema
 
 - **Language — chat and docs.** Reply to the user in the language they write to you in, in every mode and every message: summaries, questions, research findings and proposals included. This skill is written in English only so anyone can read it; that is never a reason to answer in English. If the user hasn't written anything yet in this session (for example, they only typed `/docsplit research`), use the language of the existing docs in `docs/project/`. Write the docs in that same language, unless the repo's existing docs are clearly in another one — then match the repo. Keep file names, IDs (`BUG-001`), code, commands and identifiers as they are.
 - **No secret values, ever.** `ENVIRONMENTS.md` lists variable names, what they're for, and where the value comes from (".env, ask the team lead", "Vercel project settings"). Never copy a value from `.env`, a config file, a log or a terminal, even if it looks harmless, because these files get committed and pushed. That includes production hostnames, database usernames and IPs found in real env files: they map the attack surface, so refer to them as "the production database host (`DATABASE_URL` in `.env`)". Throwaway local-dev values you propose yourself (`postgres://app:app@localhost:5432/app`) are fine.
+- **No personal data.** Don't record people's names, emails, phone numbers or addresses in the docs, even if they appear in the code, the git history or the chat. Use roles instead, such as the team lead or the user.
 - **IDs are stable.** Bugs are `BUG-001`, `BUG-002`…; decisions are `ADR-001`…; never renumber. Cross-reference them (`fixes BUG-004`, `see ADR-002`) so the files link up.
 - **Dates** in ISO format (`2026-11-28`). Use the real current date.
 - **Diagrams** in Mermaid fenced blocks (```` ```mermaid ````), because GitHub, GitLab and most editors render them and they stay editable as text. Prefer one overview diagram plus one per critical flow, rather than one giant diagram.
