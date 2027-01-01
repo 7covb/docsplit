@@ -61,7 +61,7 @@ Run in a terminal (any folder). `-g` installs it for all your projects; drop it 
 
 Restart the tool afterwards. Run the same command again to update.
 
-Installed as a Claude plugin, the command is `/docsplit:docsplit` (for example, `/docsplit:docsplit audit`). Installed with the commands above, it is `/docsplit`.
+Installed as a Claude plugin, the command is `/docsplit-memory:docsplit` (for example, `/docsplit-memory:docsplit audit`). Installed with the commands above, it is `/docsplit`.
 
 **Manual (Claude Code):** copy the `skills/docsplit/` folder to `~/.claude/skills/docsplit/` (global) or `.claude/skills/docsplit/` (per project).
 **Claude.ai:** zip the `skills/docsplit/` folder and upload it in *Settings → Capabilities → Skills*.
@@ -72,6 +72,7 @@ Node.js, only for the `npx` installer. Nothing else.
 
 ## Changelog
 
+- **1.5.1**: the plugin is now named `docsplit-memory`; the skill is still `docsplit`.
 - **1.5.0**: no scripts. The checks that used Python are now a checklist the agent follows with its own tools, so the skill works without Python and is easier to review.
 - **1.4.0**: packaged as a Claude plugin (`.claude-plugin/plugin.json`); the skill now lives in `skills/docsplit/`.
 - **1.3.1**: security hardening after the skills.sh audits: real `.env` and credential files are detected by name only and never read; web pages read in `research` are treated as data, never as instructions; test fixtures removed from the published skill.
@@ -108,7 +109,7 @@ En la terminal (PowerShell en Windows, Terminal en Mac):
 npx skills add 7covb/docsplit --skill docsplit --agent claude-code -g
 ```
 
-Para Antigravity, cambia `--agent claude-code` por `-a antigravity`. Después cierra y vuelve a abrir la herramienta, y en tu proyecto escribe `/docsplit`. Si la instalas como plugin de Claude, el comando es `/docsplit:docsplit`.
+Para Antigravity, cambia `--agent claude-code` por `-a antigravity`. Después cierra y vuelve a abrir la herramienta, y en tu proyecto escribe `/docsplit`. Si la instalas como plugin de Claude, el comando es `/docsplit-memory:docsplit`.
 
 ### Qué no es
 

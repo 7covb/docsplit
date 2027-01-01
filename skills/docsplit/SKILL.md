@@ -5,7 +5,7 @@ description: Keeps a living documentation set for a software project in docs/pro
 
 # docsplit
 
-When you suggest a command to the user, write it the way they invoked it: `/docsplit:docsplit <mode>` when installed as a plugin, `/docsplit <mode>` when installed as a standalone skill.
+When you suggest a command to the user, write it the way they invoked it: `/docsplit-memory:docsplit <mode>` when installed as a plugin, `/docsplit <mode>` when installed as a standalone skill.
 
 Claude starts every session with no memory of the project. This skill gives the repo a small, predictable set of markdown files that answer the questions a returning developer (or a returning Claude) actually asks: *what is this, how is it built, how do I run it, what is broken, what is left, and why was it done this way.*
 
