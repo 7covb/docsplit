@@ -1,6 +1,6 @@
 {
   "name": "docsplit-memory",
-  "version": "1.5.3",
+  "version": "1.5.4",
   "description": "Keep your project's documentation in focused, living markdown files, so any session can pick up the work where it left off.",
   "author": {
     "name": "7covb",

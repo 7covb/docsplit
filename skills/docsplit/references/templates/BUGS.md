@@ -3,6 +3,7 @@
 > Last updated: YYYY-MM-DD
 > IDs are permanent: never renumber. Severity: Critical / High / Medium / Low.
 > Status of a fixed bug: Implemented (code changed, not yet checked) → Verified locally → Verified in production.
+> Open security problems: neutral title and severity only, unless this repo is private.
 > A status moves forward only with evidence: the test, command or check that proved it.
 
 ## Open

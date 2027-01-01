@@ -11,7 +11,7 @@
 - [ ] <task> — P2
 
 ## Blocked
-- [ ] <task> — blocked by: <reason / BUG-00X / person>
+- [ ] <task> — blocked by: <reason / BUG-00X / role>
 
 ## Done
 <!-- Newest first. Keep the date; link bugs and decisions. -->

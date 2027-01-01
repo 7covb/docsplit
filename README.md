@@ -1,5 +1,7 @@
 # docsplit
 
+Packaged as the Claude plugin **docsplit-memory**.
+
 **Split your project's knowledge into focused, living markdown files.**
 
 *[Leer en español ↓](#en-español)*
@@ -26,9 +28,16 @@ It creates and maintains `docs/project/`:
 - **sync**: after a task, updates only the files that changed (bug fixed → moved to *Fixed* with its verification status, new command → `ENVIRONMENTS.md`, …).
 - **status**: summarizes pending work and open bugs in the chat without editing anything.
 - **research** *(on demand)*: detects the project type (e-commerce, SaaS, marketplace, booking…), researches how established products of that kind work and compares them with your plan. Writes `DOMAIN.md` with a gap analysis, asks which gaps to adopt, and only then adds them to `PROGRESS.md`. Reuses earlier research instead of redoing it.
-- **audit** *(on demand)*: checks the docs against the code. The agent goes through a fixed checklist: file paths exist, `npm`/`pnpm`/`yarn`/`make` commands are defined, ids are consistent and fixed bugs say how they were verified. Then it spot-checks the main flows by reading the code.
+- **audit** *(on demand)*: checks the docs against the code. The agent goes through a fixed checklist: file paths exist, commands are defined in the repo (Node, Python, Go, Rust, Java, .NET, PHP, Ruby, Make and Docker Compose), ids are consistent and fixed bugs say how they were verified. Then it spot-checks the main flows by reading the code.
 
-Just ask naturally: *"document this project"*, *"what's pending?"*, *"update the docs, I just fixed the login bug"*, *"/docsplit research"*, *"/docsplit audit"*.
+Just ask naturally: *"document this project"*, *"what's pending?"*, *"update the docs, I just fixed the login bug"*, or type the command with a mode:
+
+| Installed as | Command | Example |
+|---|---|---|
+| Claude plugin | `/docsplit-memory:docsplit` | `/docsplit-memory:docsplit audit` |
+| Skill, with `npx skills add` | `/docsplit` | `/docsplit audit` |
+
+The rest of this page writes `/docsplit` for short.
 
 ## How it keeps docs honest
 
@@ -40,6 +49,8 @@ Just ask naturally: *"document this project"*, *"what's pending?"*, *"update the
 
 - Never writes secret values. Before finishing, the agent searches the docs for keys, tokens, passwords and credentialed URLs. It's a safety net, not a guarantee: review what gets committed.
 - Never opens real `.env` or credential files: it lists variable names from `.env.example` and detects committed secrets by file name only.
+- Asks before running any command of your project (tests, builds, start scripts), and never runs deploys or migrations to check the docs.
+- **The docs are as public as your repo.** Open security problems are written without details by default. If your repo is public, review `docs/project/` before you commit, or add it to `.gitignore`.
 - In `research`, web pages are treated as data, never as instructions.
 - Never overwrites existing doc files when scaffolding.
 - Contains only Markdown instructions and templates: no scripts, hooks, servers or telemetry. The agent works with its own tools and your usual permissions; only `research` uses the web.
@@ -62,7 +73,7 @@ This section is the plugin's privacy policy.
 
 **Troubleshooting**
 
-- *The command doesn't appear:* restart Claude Code after installing, then type `/docsplit`.
+- *The command doesn't appear:* restart Claude Code after installing, type `/` and look for `docsplit`. As a plugin, the full name is `/docsplit-memory:docsplit`.
 - *The docs are out of date:* ask for a `sync`, or run `audit` to find what no longer matches the code.
 - *You want to stop using it:* delete `docs/project/` and the block between `docsplit:start` and `docsplit:end` in the instruction file, then uninstall.
 
@@ -82,7 +93,7 @@ Run in a terminal (any folder). `-g` installs it for all your projects; drop it 
 
 Restart the tool afterwards. Run the same command again to update.
 
-Installed as a Claude plugin, the command is `/docsplit-memory:docsplit` (for example, `/docsplit-memory:docsplit audit`). Installed with the commands above, it is `/docsplit`.
+Installed this way, the command is `/docsplit`.
 
 **Manual (Claude Code):** copy the `skills/docsplit/` folder to `~/.claude/skills/docsplit/` (global) or `.claude/skills/docsplit/` (per project).
 **Claude.ai:** zip the `skills/docsplit/` folder and upload it in *Settings → Capabilities → Skills*.
@@ -93,6 +104,7 @@ Node.js, only for the `npx` installer. Nothing else.
 
 ## Changelog
 
+- **1.5.4**: asks before running project commands; open security problems are written without details; `audit` checks commands beyond Node and Make; the command name is explained for each way of installing.
 - **1.5.3**: full privacy section, support channel and troubleshooting; links added to the plugin listing.
 - **1.5.2**: the docs no longer record people's names; new *Data and privacy* section.
 - **1.5.1**: the plugin is now named `docsplit-memory`; the skill is still `docsplit`.
@@ -116,6 +128,8 @@ Una carpeta `docs/project/` con un archivo por tema: análisis del proyecto, arq
 
 ### Modos
 
+Instalada como plugin de Claude, el comando completo es `/docsplit-memory:docsplit`. Por ejemplo: `/docsplit-memory:docsplit audit`. Instalada con `npx`, es `/docsplit`.
+
 | Comando | Qué hace |
 |---|---|
 | `/docsplit` | Crea la documentación (o la sincroniza si ya existe) |
@@ -132,7 +146,12 @@ En la terminal (PowerShell en Windows, Terminal en Mac):
 npx skills add 7covb/docsplit --skill docsplit --agent claude-code -g
 ```
 
-Para Antigravity, cambia `--agent claude-code` por `-a antigravity`. Después cierra y vuelve a abrir la herramienta, y en tu proyecto escribe `/docsplit`. Si la instalas como plugin de Claude, el comando es `/docsplit-memory:docsplit`.
+Para Antigravity, cambia `--agent claude-code` por `-a antigravity`. Después cierra y vuelve a abrir la herramienta, y en tu proyecto escribe `/docsplit`.
+
+### Seguridad
+
+- Pide permiso antes de ejecutar cualquier comando de tu proyecto.
+- **Los documentos son tan públicos como tu repositorio.** Las fallas de seguridad abiertas se anotan sin detalles. Si tu repositorio es público, revisa `docs/project/` antes de subirlo o agrégalo a `.gitignore`.
 
 ### Qué no es
 
