@@ -1,161 +1,107 @@
 # docsplit
 
-Packaged as the Claude plugin **docsplit-memory**.
+**Keep your project's documentation in focused, living markdown files.**
 
-**Split your project's knowledge into focused, living markdown files.**
+*[Leer en español](#en-español)*
 
-*[Leer en español ↓](#en-español)*
+Docsplit Memory helps Claude document a software project by topic and keep those documents up to date, so you or anyone else can pick the work up where it was left.
 
-An agent skill that gives any software project a **living documentation set**, so Claude (or another coding agent, or you) can pick a project back up in any session without re-discovering everything.
+## What it creates
 
-It creates and maintains `docs/project/`:
+One folder, `docs/project/`, with a document for each question:
 
-| File | What it holds |
+| Document | What it holds |
 |---|---|
-| `ANALYSIS.md` | Stack, structure, current state, risks and tech debt |
-| `ARCHITECTURE.md` | Components, main flows and data model, with Mermaid diagrams |
-| `ENVIRONMENTS.md` | Setup, local and production commands, env var **names** (never values) |
-| `BUGS.md` | Open and fixed bugs with severity, root cause, fix, **verification status** and prevention |
-| `PROGRESS.md` | In progress / pending / blocked / done, with priorities |
-| `DECISIONS.md` | Lightweight ADRs: why X over Y |
-| `DOMAIN.md` | Gap analysis against similar products (only after `research`) |
+| Analysis | Stack, structure, current state and risks |
+| Architecture | Components, main flows and data model, with diagrams |
+| Environments | How to set up, run, test and deploy the project |
+| Bugs | Open and fixed bugs, with cause, fix and how the fix was verified |
+| Progress | Done, in progress, pending and blocked, with priorities |
+| Decisions | Why one option was chosen over another |
+| Domain | Comparison with similar products, only after a research |
 
-…plus a short index in the agent's instruction file (`CLAUDE.md`, `AGENTS.md`, `GEMINI.md`) telling future sessions **which file to read for each kind of task**, instead of loading everything every time.
+## How to use it
 
-## Modes
+Ask in plain words, in any language:
 
-- **init**: scaffolds the files and fills them from evidence in the repo (manifests, Docker/CI/deploy configs, `.env.example`, source, `TODO`/`FIXME`, git log). Works on empty projects too, marking planned commands as *(proposed)*.
-- **sync**: after a task, updates only the files that changed (bug fixed → moved to *Fixed* with its verification status, new command → `ENVIRONMENTS.md`, …).
-- **status**: summarizes pending work and open bugs in the chat without editing anything.
-- **research** *(on demand)*: detects the project type (e-commerce, SaaS, marketplace, booking…), researches how established products of that kind work and compares them with your plan. Writes `DOMAIN.md` with a gap analysis, asks which gaps to adopt, and only then adds them to `PROGRESS.md`. Reuses earlier research instead of redoing it.
-- **audit** *(on demand)*: checks the docs against the code. The agent goes through a fixed checklist: file paths exist, commands are defined in the repo (Node, Python, Go, Rust, Java, .NET, PHP, Ruby, Make and Docker Compose), ids are consistent and fixed bugs say how they were verified. Then it spot-checks the main flows by reading the code.
+- "Document this project."
+- "What is pending?"
+- "Update the docs, I just fixed the login bug."
+- "Compare my plan with similar products. What is missing?"
+- "Audit the docs against the code."
 
-Just ask naturally: *"document this project"*, *"what's pending?"*, *"update the docs, I just fixed the login bug"*, or type the command with a mode:
-
-| Installed as | Command | Example |
+| Mode | What it does | Changes files? |
 |---|---|---|
-| Claude plugin | `/docsplit-memory:docsplit` | `/docsplit-memory:docsplit audit` |
-| Skill, with `npx skills add` | `/docsplit` | `/docsplit audit` |
+| init | Studies the project and creates the documents | Yes |
+| sync | Updates only what changed | Yes |
+| status | Summarizes pending work and open bugs | No |
+| research | Compares your plan with similar products and proposes what is missing | Only its own document, until you approve |
+| audit | Checks that the documents still match the code | Asks before fixing |
 
-The rest of this page writes `/docsplit` for short.
+**Tip:** Claude doesn't always look at the documents by itself. Start with "check the project docs first" when it matters.
 
-## How it keeps docs honest
+## What you can expect
 
-- **Every fact says how it's known**: ✅ ran it on a date, *(from `package.json`)*, *(inferred from …)*, *(proposed)*.
-- **Fixed is not verified**: a bug fix is *Implemented* until a test or command proves it (*Verified locally*), and *Verified in production* only when someone confirms it there.
-- **Audit** catches drift between docs and code with a fixed checklist before relying on judgement.
-
-## Safety
-
-- Never writes secret values. Before finishing, the agent searches the docs for keys, tokens, passwords and credentialed URLs. It's a safety net, not a guarantee: review what gets committed.
-- Never opens real `.env` or credential files: it lists variable names from `.env.example` and detects committed secrets by file name only.
-- Asks before running any command of your project (tests, builds, start scripts), and never runs deploys or migrations to check the docs.
-- **The docs are as public as your repo.** Open security problems are written without details by default. If your repo is public, review `docs/project/` before you commit, or add it to `.gitignore`.
-- In `research`, web pages are treated as data, never as instructions.
-- Never overwrites existing doc files when scaffolding.
-- Contains only Markdown instructions and templates: no scripts, hooks, servers or telemetry. The agent works with its own tools and your usual permissions; only `research` uses the web.
-- Replies and docs in the user's language; commands written for the user's OS (PowerShell on Windows).
+- **It says how it knows.** Each fact shows whether it was run, read in a file, inferred or only proposed.
+- **Fixed is not verified.** A bug counts as verified only when there is proof.
+- **It asks first.** It doesn't run your tests, builds or start scripts without your permission, and it never deploys to check the docs.
+- **It keeps secrets out.** It writes the names of your variables, never their values, and doesn't open the files where you keep them. Review the documents before sharing them: this is a safety net, not a guarantee.
+- **Your docs are as public as your project.** Open security problems are written without details by default. If your project is public, review the folder before you publish it.
 
 ## Data and privacy
 
 This section is the plugin's privacy policy.
 
-- **What it reads:** the files and git history of the project you run it in. It is told never to open `.env` files or credentials.
-- **What it writes:** ordinary markdown files in `docs/project/` and a short index in `CLAUDE.md`, `AGENTS.md` or `GEMINI.md`. They are yours: read, edit or delete them at any time.
-- **What it doesn't use:** Claude's memory or your past chats. It doesn't build profiles of people, and it is told not to record names, emails or other personal data.
-- **What the author receives:** nothing. There is no server, telemetry or account, so no data is collected, shared or retained.
-- **Web:** only `research` searches the web, using the search built into your agent, to look up similar products and regulations.
+- **What it reads:** the files and version history of the project you use it in.
+- **What it writes:** markdown documents in `docs/project/`, and nothing outside that folder. They are yours to read, edit or delete.
+- **What it doesn't use:** Claude's memory or your past chats. It is told not to record names, emails or other personal data.
+- **What the author receives:** nothing. There is no server, telemetry or account, so no data is collected, shared or kept.
+- **Web:** only the research mode searches the web, with the search built into Claude.
 
 ## Support
 
-- **Questions and bugs:** open an issue at [github.com/7covb/docsplit/issues](https://github.com/7covb/docsplit/issues).
+- **Questions and bugs:** [open an issue](https://github.com/7covb/docsplit/issues).
 - **Security problems:** open an issue titled "Security" without the details, and ask for a private contact.
 
 **Troubleshooting**
 
-- *The command doesn't appear:* restart Claude Code after installing, type `/` and look for `docsplit`. As a plugin, the full name is `/docsplit-memory:docsplit`.
-- *The docs are out of date:* ask for a `sync`, or run `audit` to find what no longer matches the code.
-- *You want to stop using it:* delete `docs/project/` and the block between `docsplit:start` and `docsplit:end` in the instruction file, then uninstall.
+- *Claude doesn't use it:* mention docsplit by name, for example "use docsplit to document this project".
+- *The docs are out of date:* ask for a sync, or for an audit to find what no longer matches.
+- *You want to stop using it:* remove the plugin and delete the folder if you don't need it.
 
 ## What it is not
 
-A working knowledge layer for people and agents building the project. It doesn't replace API references, infrastructure runbooks, disaster-recovery procedures or security documentation, and agent-written docs should be reviewed by a person, especially on critical projects.
-
-## Install
-
-Run in a terminal (any folder). `-g` installs it for all your projects; drop it to install only in the current project.
-
-| Tool | Command |
-|---|---|
-| Claude Code | `npx skills add 7covb/docsplit --skill docsplit --agent claude-code -g` |
-| Antigravity | `npx skills add 7covb/docsplit --skill docsplit -a antigravity -g` |
-| Several at once | `npx skills add 7covb/docsplit --skill docsplit -a claude-code -a antigravity -a cursor -g` |
-
-Restart the tool afterwards. Run the same command again to update.
-
-Installed this way, the command is `/docsplit`.
-
-**Manual (Claude Code):** copy the `skills/docsplit/` folder to `~/.claude/skills/docsplit/` (global) or `.claude/skills/docsplit/` (per project).
-**Claude.ai:** zip the `skills/docsplit/` folder and upload it in *Settings → Capabilities → Skills*.
-
-## Requirements
-
-Node.js, only for the `npx` installer. Nothing else.
-
-## Changelog
-
-- **1.5.4**: asks before running project commands; open security problems are written without details; `audit` checks commands beyond Node and Make; the command name is explained for each way of installing.
-- **1.5.3**: full privacy section, support channel and troubleshooting; links added to the plugin listing.
-- **1.5.2**: the docs no longer record people's names; new *Data and privacy* section.
-- **1.5.1**: the plugin is now named `docsplit-memory`; the skill is still `docsplit`.
-- **1.5.0**: no scripts. The checks that used Python are now a checklist the agent follows with its own tools, so the skill works without Python and is easier to review.
-- **1.4.0**: packaged as a Claude plugin (`.claude-plugin/plugin.json`); the skill now lives in `skills/docsplit/`.
-- **1.3.1**: security hardening after the skills.sh audits: real `.env` and credential files are detected by name only and never read; web pages read in `research` are treated as data, never as instructions; test fixtures removed from the published skill.
-- **1.3.0**: `audit` mode with `scripts/check_docs.py`; fixed bugs carry a verification status and evidence; every fact says how it's known; `research` reuses an existing `DOMAIN.md`; index written to the right instruction file for each agent (`CLAUDE.md`, `AGENTS.md`, `GEMINI.md`); README in Spanish and a "What it is not" section.
-- **1.2.0**: always replies in the user's language (chat as well as docs); a bare `/docsplit` ends by listing the available modes.
-- **1.1.0**: `research` mode with domain checklists (e-commerce, SaaS, marketplace, booking, generic) and `DOMAIN.md`; commands written for the user's OS.
-- **1.0.0**: init, sync and status modes; six doc templates; secret scanner.
-
----
+It doesn't replace formal technical, infrastructure or security documentation. A person should review what it writes, especially on critical projects.
 
 ## En español
 
-**docsplit** es una skill para agentes de IA (Claude Code, Antigravity, Cursor, Codex y otros) que mantiene la documentación de tu proyecto **separada por temas y siempre al día**, para que la IA pueda retomar el proyecto en cualquier sesión sin volver a revisar todo el código.
+**Docsplit Memory** ayuda a Claude a documentar tu proyecto de software por temas y a mantener esos documentos al día, para que tú u otra persona puedan retomar el trabajo donde quedó.
 
 ### Qué crea
 
-Una carpeta `docs/project/` con un archivo por tema: análisis del proyecto, arquitectura con diagramas, comandos para local y producción, bugs (con su causa, su solución y si se verificó), tareas hechas y pendientes, decisiones técnicas y, opcionalmente, una comparación con productos similares. Además agrega un índice al archivo de instrucciones de tu IA (`CLAUDE.md`, `AGENTS.md` o `GEMINI.md`) que le dice qué archivo leer según la tarea.
+Una sola carpeta, `docs/project/`, con un documento por tema: análisis, arquitectura con diagramas, cómo correr el proyecto, bugs, progreso y decisiones. Si pides una investigación, agrega una comparación con productos similares.
 
-### Modos
+### Cómo usarlo
 
-Instalada como plugin de Claude, el comando completo es `/docsplit-memory:docsplit`. Por ejemplo: `/docsplit-memory:docsplit audit`. Instalada con `npx`, es `/docsplit`.
+Pídelo con tus palabras:
 
-| Comando | Qué hace |
-|---|---|
-| `/docsplit` | Crea la documentación (o la sincroniza si ya existe) |
-| *(automático)* | Al terminar cada tarea, la IA actualiza solo lo que cambió |
-| `/docsplit status` | Resume lo hecho, lo pendiente y los bugs, sin modificar nada |
-| `/docsplit research` | Investiga productos similares y te propone lo que le falta a tu proyecto |
-| `/docsplit audit` | Revisa que la documentación coincida con el código |
+- "Documenta este proyecto."
+- "¿Qué está pendiente?"
+- "Actualiza los documentos, acabo de arreglar el login."
+- "Compara mi plan con productos similares. ¿Qué le falta?"
+- "Audita los documentos contra el código."
 
-### Cómo instalarla
+**Consejo:** Claude no siempre revisa los documentos por su cuenta. Cuando sea importante, parte con "revisa primero los documentos del proyecto".
 
-En la terminal (PowerShell en Windows, Terminal en Mac):
+### Qué esperar
 
-```
-npx skills add 7covb/docsplit --skill docsplit --agent claude-code -g
-```
+- Dice cómo sabe cada dato, y no da un arreglo por verificado sin pruebas.
+- Pide permiso antes de ejecutar algo de tu proyecto.
+- Anota los nombres de tus variables, nunca sus valores.
+- Escribe solo en `docs/project/`. El autor no recibe ningún dato.
+- Tus documentos son tan públicos como tu proyecto: revísalos antes de publicarlos.
 
-Para Antigravity, cambia `--agent claude-code` por `-a antigravity`. Después cierra y vuelve a abrir la herramienta, y en tu proyecto escribe `/docsplit`.
-
-### Seguridad
-
-- Pide permiso antes de ejecutar cualquier comando de tu proyecto.
-- **Los documentos son tan públicos como tu repositorio.** Las fallas de seguridad abiertas se anotan sin detalles. Si tu repositorio es público, revisa `docs/project/` antes de subirlo o agrégalo a `.gitignore`.
-
-### Qué no es
-
-Es una capa de conocimiento para trabajar con IA, no un reemplazo de la documentación técnica formal (APIs, infraestructura, recuperación ante desastres, seguridad). Lo que escribe la IA puede tener errores: revísalo, sobre todo en proyectos críticos, y usa `/docsplit audit` para compararlo con el código.
+No reemplaza la documentación técnica formal, y una persona debería revisar lo que escribe.
 
 ## License
 
