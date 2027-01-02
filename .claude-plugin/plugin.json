@@ -1,9 +1,9 @@
 {
   "name": "docsplit-memory",
-  "version": "1.6.2",
+  "version": "1.6.3",
   "description": "Keep your project's documentation in focused, living markdown files. Ask Claude to document the project, update the docs, show what is pending, find what is missing or audit the docs against the code. New here? Ask: what can docsplit do?",
   "author": {
-    "name": "Cristian Vilches (7covb)",
+    "name": "7covb",
     "url": "https://github.com/7covb"
   },
   "homepage": "https://github.com/7covb/docsplit",
